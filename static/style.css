@@ -179,3 +179,75 @@ audio {
     width: 100%;
     outline: none;
 }
+
+.tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 0;
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom: 3px solid var(--primary-color);
+    margin-bottom: -2px;
+}
+
+.audio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    align-items: center;
+}
+
+.audio-controls button {
+    flex: 1;
+}
+
+.btn-danger {
+    background-color: #f44336;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #d32f2f;
+}
+
+.btn-danger:disabled {
+    background-color: #e57373;
+    cursor: not-allowed;
+}
+
+input[type="file"] {
+    font-size: 14px;
+    width: 100%;
+}
+
+.output-panel {
+    background-color: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.output-panel label {
+    font-weight: bold;
+    color: #1565c0;
+}
+
+.output-panel textarea {
+    margin-top: 10px;
+    background-color: white;
+    border: 1px solid var(--border-color);
+}
+

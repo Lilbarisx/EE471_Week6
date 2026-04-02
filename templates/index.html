@@ -12,39 +12,41 @@
     <div class="container">
         <!-- Header Section -->
         <header>
-            <h1><i class="fa-solid fa-microphone"></i> Text-to-Speech</h1>
-            <p class="subtitle">Powered by Azure Cognitive Services</p>
+            <h1><i class="fa-solid fa-microphone"></i> Azure Speech Services</h1>
+            <p class="subtitle">Text-to-Speech & Speech-to-Text powered by Azure Cognitive Services</p>
         </header>
+
+        <div class="tabs">
+            <button class="tab-btn">Text to Speech</button>
+            <button class="tab-btn active">Speech to Text</button>
+        </div>
 
         <!-- Main Content -->
         <main>
             <div class="input-section">
-                <label for="text-input">Enter text to convert to speech:</label>
-                <textarea id="text-input" placeholder="Hello, EE471 class"></textarea>
+                <label>Record or upload audio to convert to text:</label>
+                <div class="audio-controls">
+                    <button id="start-record-btn" class="btn-primary" style="background-color:#7251b5;"><i class="fa-solid fa-microphone"></i> Start Recording</button>
+                    <button id="stop-record-btn" class="btn-danger" disabled><i class="fa-solid fa-square"></i> Stop Recording</button>
+                    <input type="file" id="audio-file" accept="audio/*">
+                </div>
             </div>
 
+            <!-- Status Message -->
+            <div id="status-message" class="status-message hidden"></div>
+
             <div class="button-group">
-                <button id="synthesize-btn" class="btn-primary">
-                    <i class="fa-solid fa-volume-high"></i> Synthesize Speech
+                <button id="transcribe-btn" class="btn-primary">
+                    <i class="fa-solid fa-file-audio"></i> Transcribe Audio
                 </button>
                 <button id="clear-btn" class="btn-secondary">Clear</button>
             </div>
 
-            <!-- Status Message -->
-            <div id="status-message" class="status-message hidden">
-                ✓ Speech synthesized successfully!
-            </div>
-
-            <!-- Audio Output Section -->
-            <div id="audio-output" class="audio-panel hidden">
-                <h3>Generated Audio:</h3>
-                <audio id="audio-player" controls>
-                    <source src="" type="audio/wav">
-                    Your browser does not support the audio element.
-                </audio>
-                <a id="download-btn" href="#" download="audio.wav" class="btn-primary btn-block">
-                    <i class="fa-solid fa-download"></i> Download Audio
-                </a>
+            <!-- Output Section -->
+            <div class="output-panel">
+                <label>Transcription:</label>
+                <textarea id="transcription-output" readonly placeholder="Your transcribed text will appear here."></textarea>
+                <button id="copy-btn" class="btn-secondary" style="width:auto; margin-top:10px;"><i class="fa-regular fa-copy"></i> Copy Text</button>
             </div>
         </main>
     </div>
