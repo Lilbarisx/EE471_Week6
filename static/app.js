@@ -1,34 +1,114 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // STT Elements
+    // --- TABS LOGIC ---
+    const tabTts = document.getElementById("tab-tts");
+    const tabStt = document.getElementById("tab-stt");
+    const sectionTts = document.getElementById("section-tts");
+    const sectionStt = document.getElementById("section-stt");
+
+    tabTts.addEventListener("click", () => {
+        tabTts.classList.add("active");
+        tabStt.classList.remove("active");
+        sectionTts.classList.remove("hidden");
+        sectionStt.classList.add("hidden");
+    });
+
+    tabStt.addEventListener("click", () => {
+        tabStt.classList.add("active");
+        tabTts.classList.remove("active");
+        sectionStt.classList.remove("hidden");
+        sectionTts.classList.add("hidden");
+    });
+
+    // --- TTS LOGIC ---
+    const textInput = document.getElementById("text-input");
+    const synthesizeBtn = document.getElementById("synthesize-btn");
+    const clearTtsBtn = document.getElementById("clear-tts-btn");
+    const statusMessageTts = document.getElementById("status-message-tts");
+    const audioPanel = document.getElementById("audio-output");
+    const audioPlayer = document.getElementById("audio-player");
+    const downloadBtn = document.getElementById("download-btn");
+
+    function showStatusTts(message, isError = false) {
+        statusMessageTts.textContent = message;
+        statusMessageTts.classList.remove("hidden");
+        statusMessageTts.style.backgroundColor = isError ? "#ffebee" : "var(--success-bg)";
+        statusMessageTts.style.color = isError ? "#c62828" : "var(--success-text)";
+    }
+
+    clearTtsBtn.addEventListener("click", () => {
+        textInput.value = "";
+        statusMessageTts.classList.add("hidden");
+        audioPanel.classList.add("hidden");
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+    });
+
+    synthesizeBtn.addEventListener("click", async () => {
+        const text = textInput.value.trim();
+        if (!text) {
+            showStatusTts("⚠ Please enter text to synthesize.", true);
+            return;
+        }
+
+        synthesizeBtn.disabled = true;
+        synthesizeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Synthesizing...';
+        statusMessageTts.classList.add("hidden");
+        audioPanel.classList.add("hidden");
+
+        try {
+            const response = await fetch('/tts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: text })
+            });
+            const data = await response.json();
+            if (response.ok && data.success) {
+                showStatusTts("✓ Speech synthesized successfully!");
+                audioPlayer.src = data.audio_url;
+                downloadBtn.href = data.audio_url;
+                audioPanel.classList.remove("hidden");
+            } else {
+                showStatusTts(data.error || "An error occurred.", true);
+            }
+        } catch (error) {
+            showStatusTts("Network error occurred.", true);
+        } finally {
+            synthesizeBtn.disabled = false;
+            synthesizeBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Synthesize Speech';
+        }
+    });
+
+    // --- STT LOGIC ---
     const startRecordBtn = document.getElementById("start-record-btn");
     const stopRecordBtn = document.getElementById("stop-record-btn");
     const audioFileInput = document.getElementById("audio-file");
     const transcribeBtn = document.getElementById("transcribe-btn");
-    const clearBtn = document.getElementById("clear-btn");
-    const statusMessage = document.getElementById("status-message");
+    const clearSttBtn = document.getElementById("clear-stt-btn");
+    const statusMessageStt = document.getElementById("status-message-stt");
     const transcriptionOutput = document.getElementById("transcription-output");
     const copyBtn = document.getElementById("copy-btn");
 
-    let mediaRecorder;
-    let audioChunks = [];
+    let audioContext;
+    let mediaStreamSource;
+    let processor;
+    let leftchannel = [];
+    let recordingLength = 0;
     let audioBlob = null;
 
-    function showStatus(message, isError = false, isLoading = false) {
-        statusMessage.textContent = message;
-        statusMessage.classList.remove("hidden");
-        statusMessage.style.backgroundColor = isError ? "#ffebee" : (isLoading ? "#fff3e0" : "var(--success-bg)");
-        statusMessage.style.color = isError ? "#c62828" : (isLoading ? "#e65100" : "var(--success-text)");
+    function showStatusStt(message, isError = false, isLoading = false) {
+        statusMessageStt.textContent = message;
+        statusMessageStt.classList.remove("hidden");
+        statusMessageStt.style.backgroundColor = isError ? "#ffebee" : (isLoading ? "#fff3e0" : "var(--success-bg)");
+        statusMessageStt.style.color = isError ? "#c62828" : (isLoading ? "#e65100" : "var(--success-text)");
     }
 
-    function resetUI() {
+    clearSttBtn.addEventListener("click", () => {
         transcriptionOutput.value = "";
-        statusMessage.classList.add("hidden");
+        statusMessageStt.classList.add("hidden");
         audioFileInput.value = "";
         audioBlob = null;
-    }
+    });
 
-    clearBtn.addEventListener("click", resetUI);
-    
     copyBtn.addEventListener("click", () => {
         if (transcriptionOutput.value) {
             navigator.clipboard.writeText(transcriptionOutput.value);
@@ -38,29 +118,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Handle File Selection
     audioFileInput.addEventListener("change", (e) => {
         if (e.target.files.length > 0) {
             audioBlob = e.target.files[0];
-            showStatus("✓ Audio file selected. Ready to transcribe.");
+            showStatusStt("✓ Audio file selected. Ready to transcribe.");
         }
     });
 
-    // AudioContext variables for WAV recording
-    let audioContext;
-    let mediaStreamSource;
-    let processor;
-    let leftchannel = [];
-    let recordingLength = 0;
-
-    // Handle Mic Recording
     startRecordBtn.addEventListener("click", async () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            const sampleRate = audioContext.sampleRate;
             mediaStreamSource = audioContext.createMediaStreamSource(stream);
-            
             processor = audioContext.createScriptProcessor(4096, 1, 1);
             
             processor.onaudioprocess = function(e) {
@@ -77,22 +146,20 @@ document.addEventListener("DOMContentLoaded", () => {
             startRecordBtn.disabled = true;
             stopRecordBtn.disabled = false;
             audioFileInput.disabled = true;
-            showStatus("🔴 Recording...", false, true);
+            showStatusStt("🔴 Recording...", false, true);
         } catch (err) {
-            showStatus("⚠ Microphone access denied or not available.", true);
+            showStatusStt("⚠ Microphone access denied or not available.", true);
         }
     });
 
     stopRecordBtn.addEventListener("click", () => {
         if (!processor) return;
-        
         processor.disconnect();
         mediaStreamSource.disconnect();
         if (mediaStreamSource.mediaStream) {
             mediaStreamSource.mediaStream.getTracks().forEach(track => track.stop());
         }
 
-        // Convert raw PCM to WAV
         const sampleRate = audioContext.sampleRate;
         const interleaved = new Float32Array(recordingLength);
         let offset = 0;
@@ -103,7 +170,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const buffer = new ArrayBuffer(44 + interleaved.length * 2);
         const view = new DataView(buffer);
-
         const writeString = function(view, offset, string) {
             for (let i = 0; i < string.length; i++) {
                 view.setUint8(offset + i, string.charCodeAt(i));
@@ -132,51 +198,39 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         audioBlob = new Blob([view], { type: 'audio/wav' });
-        
-        // Cleanup arrays for next recording
         leftchannel = [];
         recordingLength = 0;
 
         startRecordBtn.disabled = false;
         stopRecordBtn.disabled = true;
         audioFileInput.disabled = false;
-        showStatus("✓ Recording finished. Ready to transcribe.");
+        showStatusStt("✓ Recording finished. Ready to transcribe.");
     });
 
-    // Transcribe
     transcribeBtn.addEventListener("click", async () => {
         if (!audioBlob) {
-            showStatus("⚠ Please record audio or upload a file first.", true);
+            showStatusStt("⚠ Please record audio or upload a file first.", true);
             return;
         }
 
         transcribeBtn.disabled = true;
         transcribeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Transcribing...';
-        showStatus("Transcribing audio...", false, true);
+        showStatusStt("Transcribing audio...", false, true);
 
         const formData = new FormData();
-        // The backend expects a WAV file, but we'll send whatever blob we have.
-        // Azure Speech SDK locally in python might struggle with webm, so it's
-        // better for the user to upload a WAV file if the mic doesn't work out of the box.
-        // For the in-class exercise, we will assume standard WAVs or it works enough.
         formData.append("audio", audioBlob, "audio.wav");
 
         try {
-            const response = await fetch('/stt', {
-                method: 'POST',
-                body: formData
-            });
-
+            const response = await fetch('/stt', { method: 'POST', body: formData });
             const data = await response.json();
-
             if (response.ok && data.success) {
-                showStatus("✓ Audio transcribed successfully!");
+                showStatusStt("✓ Audio transcribed successfully!");
                 transcriptionOutput.value = data.text;
             } else {
-                showStatus(data.error || "An error occurred.", true);
+                showStatusStt(data.error || "An error occurred.", true);
             }
         } catch (error) {
-            showStatus("Network error occurred.", true);
+            showStatusStt("Network error occurred.", true);
         } finally {
             transcribeBtn.disabled = false;
             transcribeBtn.innerHTML = '<i class="fa-solid fa-file-audio"></i> Transcribe Audio';
