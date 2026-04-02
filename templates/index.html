@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Speech Services - EE471</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <h1><i class="fa-solid fa-microphone"></i> Text-to-Speech</h1>
+            <p class="subtitle">Powered by Azure Cognitive Services</p>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="input-section">
+                <label for="text-input">Enter text to convert to speech:</label>
+                <textarea id="text-input" placeholder="Hello, EE471 class"></textarea>
+            </div>
+
+            <div class="button-group">
+                <button id="synthesize-btn" class="btn-primary">
+                    <i class="fa-solid fa-volume-high"></i> Synthesize Speech
+                </button>
+                <button id="clear-btn" class="btn-secondary">Clear</button>
+            </div>
+
+            <!-- Status Message -->
+            <div id="status-message" class="status-message hidden">
+                ✓ Speech synthesized successfully!
+            </div>
+
+            <!-- Audio Output Section -->
+            <div id="audio-output" class="audio-panel hidden">
+                <h3>Generated Audio:</h3>
+                <audio id="audio-player" controls>
+                    <source src="" type="audio/wav">
+                    Your browser does not support the audio element.
+                </audio>
+                <a id="download-btn" href="#" download="audio.wav" class="btn-primary btn-block">
+                    <i class="fa-solid fa-download"></i> Download Audio
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
